@@ -446,4 +446,18 @@ func TestANodePVECannotReachIsLeftOutOfAReadOfMany(t *testing.T) {
 	if msg := s.CallErr(t, "storage_content", map[string]any{"storage": "local", "node": "pve2"}); !strings.Contains(msg, "596") {
 		t.Errorf("reading only the node PVE cannot reach = %q", msg)
 	}
+
+	p.Answer("GET /nodes", `[{"node":"pve1","status":"online"},{"node":"pve2","status":"online"}]`)
+	p.Answer("GET /nodes/pve1/tasks", `[]`)
+	p.Fail("GET /nodes/pve2/tasks", 596, "Connection refused")
+	if tasks := s.Call(t, "task_list", nil); !strings.Contains(acctest.Str(tasks["note"]), "PVE could not reach pve2 just then") {
+		t.Errorf("task_list = %v", tasks)
+	}
+	if msg := s.CallErr(t, "task_list", map[string]any{"node": "pve2"}); !strings.Contains(msg, "596") {
+		t.Errorf("listing only the tasks of the node PVE cannot reach = %q", msg)
+	}
+	found := acctest.Rows(t, s.Call(t, "audit_tasks", nil)["findings"], "findings")
+	if !slices.ContainsFunc(found, func(f map[string]any) bool { return f["check"] == "tasks_unread" && f["node"] == "pve2" }) {
+		t.Errorf("audit_tasks = %v", found)
+	}
 }

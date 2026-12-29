@@ -78,13 +78,14 @@ type taskQuery struct {
 	Until  time.Time
 }
 
-// tasksOf lists the tasks of the nodes that answer, or of one, newest first. Each node keeps its own list, and is asked for every task in the window.
-func tasksOf(ctx context.Context, r *registry, q taskQuery) ([]taskRow, error) {
+// tasksOf lists the tasks of the nodes that answer, or of one, newest first, and the nodes PVE could not reach just then, whose tasks are left out.
+// Each node keeps its own list, and is asked for every task in the window.
+func tasksOf(ctx context.Context, r *registry, q taskQuery) ([]taskRow, []string, error) {
 	nodes := []string{q.Node}
 	if q.Node == "" {
 		var err error
 		if nodes, err = onlineNodes(ctx, r); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 	}
 
@@ -102,11 +103,17 @@ func tasksOf(ctx context.Context, r *registry, q taskQuery) ([]taskRow, error) {
 	}
 
 	now := time.Now()
-	rows := []taskRow{}
+	rows, missed := []taskRow{}, []string{}
 	for _, node := range nodes {
 		res, err := r.pve.GetNodesByNodeTasks(ctx, node, opts)
-		if err != nil {
-			return nil, fmt.Errorf("listing the tasks of node %s: %w", node, err)
+		switch {
+		// one node of many PVE could not reach, as while its API restarts, is left out; one asked for by name is not
+		case err != nil && q.Node == "" && unreached(err):
+			missed = append(missed, node)
+
+			continue
+		case err != nil:
+			return nil, nil, fmt.Errorf("listing the tasks of node %s: %w", node, err)
 		}
 		for _, t := range res.Answer {
 			rows = append(rows, taskRowOf(t.Upid, t.Status, t.Endtime, now))
@@ -116,7 +123,7 @@ func tasksOf(ctx context.Context, r *registry, q taskQuery) ([]taskRow, error) {
 		return cmp.Or(strings.Compare(b.Started, a.Started), strings.Compare(a.UPID, b.UPID))
 	})
 
-	return rows, nil
+	return rows, missed, nil
 }
 
 // sinceOf is the start of a window given as RFC 3339 or as a number of hours back, or def hours back when none is given.
@@ -151,6 +158,7 @@ func registerTaskTools(r *registry) {
 	}
 	type taskListOut struct {
 		Tasks []taskRow `json:"tasks"`
+		Note  string    `json:"note,omitempty" jsonschema:"what could not be read: a node PVE could not reach just then"`
 		mcpregistry.PageOut
 	}
 	add(r, readTool, &mcp.Tool{
@@ -162,7 +170,7 @@ func registerTaskTools(r *registry) {
 			return nil, taskListOut{}, err
 		}
 
-		rows, err := tasksOf(ctx, r, taskQuery{Node: in.Node, Type: in.Type, VMID: in.VMID, Errors: in.Failed, Since: since})
+		rows, missed, err := tasksOf(ctx, r, taskQuery{Node: in.Node, Type: in.Type, VMID: in.VMID, Errors: in.Failed, Since: since})
 		if err != nil {
 			return nil, taskListOut{}, err
 		}
@@ -175,6 +183,9 @@ func registerTaskTools(r *registry) {
 
 		out := taskListOut{}
 		out.Tasks, out.PageOut = mcpregistry.Page(rows, in.PageIn)
+		if len(missed) > 0 {
+			out.Note = fmt.Sprintf("PVE could not reach %s just then, so its tasks are left out", strings.Join(missed, " or "))
+		}
 
 		return nil, out, nil
 	})

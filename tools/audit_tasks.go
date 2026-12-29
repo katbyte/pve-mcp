@@ -26,12 +26,15 @@ type taskAudit struct {
 func (a taskAudit) run(ctx context.Context, r *registry) (*findings, error) {
 	hours, running := cmp.Or(a.hours, defaultTaskHours), cmp.Or(a.runningHours, defaultRunningHours)
 
-	tasks, err := tasksOf(ctx, r, taskQuery{Since: a.now.Add(-time.Duration(hours) * time.Hour)})
+	tasks, missed, err := tasksOf(ctx, r, taskQuery{Since: a.now.Add(-time.Duration(hours) * time.Hour)})
 	if err != nil {
 		return nil, err
 	}
 
 	f := &findings{}
+	for _, node := range missed {
+		f.add(warning, "tasks_unread", "node", node, node, "PVE could not reach it just then, so its tasks were not checked: audit_tasks again checks them once it answers")
+	}
 	for _, t := range tasks {
 		f.checked++
 		switch {

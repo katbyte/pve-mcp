@@ -71,16 +71,34 @@ func TestTheNodesAreMadeACluster(t *testing.T) {
 		t.Errorf("adding pve2 again = %v", again)
 	}
 
-	// pve1 lists pve2 some seconds before it reaches it, longer on a slow machine, and the tests after this read pve2 through pve1
-	if !acctest.EventuallyWithin(3*time.Minute, func() bool { return secondReached(t) }) {
-		t.Fatalf("pve1 does not reach %s three minutes after it joined", layout.Second)
+	// pve1 lists pve2 some seconds before it reaches it, longer on a slow machine, and pve2's API restarts once more soon after it joins: the tests
+	// after this read pve2 through pve1, so it is to answer for ten seconds running
+	var since time.Time
+	steady := acctest.EventuallyWithin(3*time.Minute, func() bool {
+		if !secondReached(t) {
+			since = time.Time{}
+
+			return false
+		}
+		if since.IsZero() {
+			since = time.Now()
+		}
+
+		return time.Since(since) >= 10*time.Second
+	})
+	if !steady {
+		t.Fatalf("pve1 does not reach %s steadily three minutes after it joined", layout.Second)
 	}
 }
 
-// secondReached is whether pve1 reaches pve2 now: pve2 listed as up, each storage active on it, and web's backups found with no node left out.
+// secondReached is whether pve1 reaches pve2 now: pve2 listed as up and answering for its tasks, each storage active on it, and web's backups found
+// with no node left out.
 func secondReached(t *testing.T) bool {
 	t.Helper()
 
+	if _, err := suite.Invoke("task_list", map[string]any{"node": layout.Second, "hours": 1}); err != nil {
+		return false
+	}
 	nodes, err := suite.Invoke("node_list", nil)
 	if err != nil || !acctest.BoolOf(rowsBy(t, nodes["nodes"], "node")[layout.Second]["online"]) {
 		return false

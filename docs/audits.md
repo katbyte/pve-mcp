@@ -74,6 +74,7 @@ Looks back `hours`, 24 unless given, on every node that is up.
 | `backup_failed` | critical | a backup task failed |
 | `task_failed` | warning | any other task failed |
 | `task_long` | warning | a task has run longer than `running_hours`, 12 unless given |
+| `tasks_unread` | warning | PVE could not reach a node that is up, so its tasks were not read |
 
 ## audit_access
 
