@@ -32,7 +32,3 @@
 - **How much is logged is a setting.** `--log`, `PVE_LOG` or `LOG` in the settings file.
 - **A name in the settings file that is no setting stops the start.** It is named with the file, never its value.
 - **A Go client for the whole API.** `sdk/pve`, made from PVE's own description, with each mistake in it put right.
-
-### Fixed
-
-- **A mistyped settings line is no longer logged.** The error names the file, not the line, which may hold a key.
