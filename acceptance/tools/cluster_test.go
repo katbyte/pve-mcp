@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/katbyte/go-kt/mcp/acctest"
 	"github.com/katbyte/pve-mcp/acceptance/layout"
@@ -69,4 +70,31 @@ func TestTheNodesAreMadeACluster(t *testing.T) {
 	if !strings.Contains(acctest.Str(again["note"]), "nothing needed doing: pve2 is already in the cluster lab") {
 		t.Errorf("adding pve2 again = %v", again)
 	}
+
+	// pve1 lists pve2 some seconds before it reaches it, longer on a slow machine, and the tests after this read pve2 through pve1
+	if !acctest.EventuallyWithin(3*time.Minute, func() bool { return secondReached(t) }) {
+		t.Fatalf("pve1 does not reach %s three minutes after it joined", layout.Second)
+	}
+}
+
+// secondReached is whether pve1 reaches pve2 now: pve2 listed as up, each storage active on it, and web's backups found with no node left out.
+func secondReached(t *testing.T) bool {
+	t.Helper()
+
+	nodes, err := suite.Invoke("node_list", nil)
+	if err != nil || !acctest.BoolOf(rowsBy(t, nodes["nodes"], "node")[layout.Second]["online"]) {
+		return false
+	}
+	storages, err := suite.Invoke("storage_list", nil)
+	if err != nil {
+		return false
+	}
+	for _, s := range acctest.Rows(t, storages["storages"], "storages") {
+		if slices.ContainsFunc(acctest.Rows(t, s["usage"], "usage"), func(u map[string]any) bool { return !acctest.BoolOf(u["active"]) }) {
+			return false
+		}
+	}
+	backups, err := suite.Invoke("guest_backups", map[string]any{"guest": layout.WebName})
+
+	return err == nil && !strings.Contains(acctest.Str(backups["note"]), "could not reach")
 }

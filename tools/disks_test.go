@@ -58,7 +58,7 @@ func TestDisksAreListedAndMadeIntoStorage(t *testing.T) {
 	}
 
 	storages := acctest.Rows(t, s.Call(t, "node_disk_storage_list", map[string]any{"node": "pve1"})["storages"], "storages")
-	if len(storages) != 2 || storages[0]["kind"] != "lvm" || !slices.Equal(acctest.Strs(t, storages[0]["disks"], "disks"), []string{"/dev/vda3"}) || storages[1]["volume_group"] != "pve" || acctest.Num(t, storages[1]["free_bytes"], "free_bytes") != 18000000000 {
+	if len(storages) != 2 || storages[0]["kind"] != "lvm" || !slices.Equal(acctest.Strs(t, storages[0]["disks"], "disks"), []string{"/dev/vda3"}) || storages[1]["volume_group"] != "pve" || acctest.Decimal(t, storages[1]["free_bytes"], "free_bytes") != 18000000000 {
 		t.Errorf("node_disk_storage_list = %v", storages)
 	}
 

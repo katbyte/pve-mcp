@@ -208,6 +208,9 @@ func TestManyGuestsAreActedOnAtOnce(t *testing.T) {
 	if sent := sentAs(p.Last("POST /cluster/bulk-action/guest/start"), "vms", "max-workers"); sent["vms"] != `"101"` || sent["max-workers"] != `"2"` || !slices.Equal(statusesOf(t, got), []string{"running", "running"}) {
 		t.Errorf("starting sent %v and answered %v", sent, got)
 	}
+	if dry := s.Call(t, "guest_bulk", map[string]any{"action": "shutdown", "guests": []any{"db"}, "dry_run": true}); !slices.Equal(acctest.Strs(t, dry["changes"], "changes"), []string{"would shutdown 101 (db)"}) {
+		t.Errorf("shutting down a guest the cluster's list says is stopped, and its node says runs = %v", dry)
+	}
 	for _, c := range []struct {
 		args map[string]any
 		says string

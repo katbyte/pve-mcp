@@ -101,8 +101,9 @@ func TestAStorageIsAddedBackedUpToRestoredFromAndRemoved(t *testing.T) {
 	if rows := acctest.Rows(t, started["guests"], "guests"); len(rows) != 2 || slices.ContainsFunc(rows, func(g map[string]any) bool { return g["status"] != "running" }) || !strings.Contains(acctest.Str(started["note"]), "is running already") {
 		t.Errorf("guest_bulk start = %v", started)
 	}
-	if out := suite.Call(t, "guest_bulk", map[string]any{"action": "shutdown", "guests": []any{"150"}, "force_stop": true, "timeout": 60, "wait": 300}); acctest.Rows(t, out["guests"], "guests")[0]["status"] != "stopped" {
-		t.Errorf("guest_bulk shutdown = %v", out)
+	shut := suite.Call(t, "guest_bulk", map[string]any{"action": "shutdown", "guests": []any{"150"}, "force_stop": true, "timeout": 60, "wait": 300})
+	if rows := acctest.Rows(t, shut["guests"], "guests"); len(rows) != 1 || rows[0]["status"] != "stopped" {
+		t.Errorf("guest_bulk shutdown = %v", shut)
 	}
 	if gone := suite.Call(t, "guest_delete", map[string]any{"guest": "150", "confirm": true, "wait": 300}); !acctest.BoolOf(gone["removed"]) {
 		t.Errorf("guest_delete = %v", gone)

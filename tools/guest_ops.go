@@ -482,9 +482,19 @@ func registerGuestOpsTools(r *registry) {
 				return nil, out, err
 			}
 			row, _, err := guestByID(ctx, r, g.VMID)
-			switch {
-			case err != nil:
+			if err != nil {
 				return nil, out, err
+			}
+
+			// the cluster's list trails a guest just started or stopped by some seconds, so its node is asked whether it runs
+			if in.Action != "migrate" {
+				now, err := guestState(ctx, r, g)
+				if err != nil {
+					return nil, out, err
+				}
+				row.Status = cmp.Or(map[string]string{statePaused: "running", stateHibernated: "stopped"}[now], now)
+			}
+			switch {
 			case slices.Contains(all, g.VMID):
 				continue
 			case done != "" && row.Status == done, in.Action == "migrate" && row.Node == in.Target, in.Action == "suspend" && row.Status != "running":
