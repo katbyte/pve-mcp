@@ -1,0 +1,166 @@
+---
+name: coverage
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    types: ['opened', 'synchronize']
+    paths:
+      - '**.go'
+      - 'go.mod'
+      - 'go.sum'
+      - 'vendor/**'
+      - 'makefile'
+      - 'api-defs/**'
+      - '.scripts/testenv.sh'
+      - 'acceptance/**'
+      - '.github/workflows/coverage.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # the figure spans the unit tests and both live suites, as much of what the tools do is only done against a real PVE. each suite runs in a job of its
+  # own, side by side, as the live ones take most of an hour each, and the report merges what they wrote
+  suite:
+    name: coverage of the ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: unit
+            live: false
+          - suite: sdk
+            live: true
+          - suite: tools
+            live: true
+    env:
+      PVE_TEST_VERSION: 9.3-1
+      PVE_TEST_PBS_REPO: ${{ github.workspace }}/pbs-mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # the live suites set up their machines as the acceptance workflow does: see there for why each step is as it is
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.live
+        with:
+          repository: katbyte/pbs-mcp
+          ref: v0.2.0
+          path: pbs-mcp
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ./.go-version
+
+      - name: Allow virtual machines
+        if: matrix.live
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Install prerequisites
+        if: matrix.live
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils
+          command -v qemu-system-x86_64 qemu-img curl docker
+
+      - name: Fetch the disks PVE was installed onto
+        id: installed
+        if: matrix.live
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pve-mcp/testenv/installed-*.qcow2
+          key: pve-installed-9.3-1-${{ hashFiles('.scripts/testenv.sh') }}
+
+      - name: Install PVE
+        if: matrix.live && steps.installed.outputs.cache-hit != 'true'
+        env:
+          PVE_TEST_KEEP_ISO: "0"
+        run: .scripts/testenv.sh image
+
+      - name: Keep the disks PVE was installed onto
+        if: matrix.live && steps.installed.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pve-mcp/testenv/installed-*.qcow2
+          key: pve-installed-9.3-1-${{ hashFiles('.scripts/testenv.sh') }}
+
+      - name: Run the suite with coverage
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: make "cover-$SUITE"
+
+      - name: Keep its coverage for the report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.suite }}
+          path: .coverage/${{ matrix.suite }}/
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - name: Keep what the machine said and showed
+        if: failure() && matrix.live
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-machine-coverage-${{ matrix.suite }}
+          path: ~/.cache/pve-mcp/testenv/logs/
+          if-no-files-found: ignore
+
+      - name: Tear down
+        if: always() && matrix.live
+        run: .scripts/testenv.sh down || true
+
+  report:
+    name: coverage
+    needs: suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # the badge is pushed to a branch, so only a run on main may write
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # publish-coverage-badge.sh needs the remote refs to find or create the orphan branch
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ./.go-version
+
+      # each suite's coverage lands in a directory of its own, which cover-report merges
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: coverage-*
+          path: .coverage
+
+      - name: Merge the suites' coverage
+        run: make cover-report
+
+      - name: Summarise
+        id: cov
+        run: |
+          pct=$(go tool cover -func=.coverage/coverage.out | tail -1 | grep -oE '[0-9]+\.[0-9]+' | tail -1)
+          echo "pct=${pct}" >> "$GITHUB_OUTPUT"
+          {
+            echo "## coverage: ${pct}%"
+            echo
+            echo '```'
+            go tool covdata percent -i="$(find .coverage -mindepth 1 -maxdepth 1 -type d | sort | paste -sd, -)"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the badge
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          PCT: ${{ steps.cov.outputs.pct }}
+          # the checkout persists no credentials, so the push is given the job's own token (the job asks for contents: write above)
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ./.scripts/publish-coverage-badge.sh

@@ -1,0 +1,61 @@
+{
+  "Name": "Version",
+  "Tag": "version",
+  "Operations": [
+    {
+      "Name": "GetVersion",
+      "Method": "GET",
+      "Path": "/api2/json/version",
+      "Description": "API version details, including some parts of the global datacenter config.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "GetVersionAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "GetVersionAnswer",
+      "Fields": [
+        {
+          "Name": "Console",
+          "JsonName": "console",
+          "Description": "The default console viewer to use.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Release",
+          "JsonName": "release",
+          "Description": "The current Proxmox VE point release in `x.y` format.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Repoid",
+          "JsonName": "repoid",
+          "Description": "The short git revision from which this version was build.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Version",
+          "JsonName": "version",
+          "Description": "The full pve-manager package version of this node.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    }
+  ]
+}

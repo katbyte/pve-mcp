@@ -1,0 +1,614 @@
+{
+  "Name": "Pools",
+  "Tag": "pools",
+  "Operations": [
+    {
+      "Name": "DeletePools",
+      "Method": "DELETE",
+      "Path": "/api2/json/pools",
+      "Description": "Delete pool.",
+      "Options": [
+        {
+          "Name": "poolid",
+          "Field": "Poolid",
+          "In": "Query",
+          "Required": true,
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "DeletePoolsByPoolid",
+      "Method": "DELETE",
+      "Path": "/api2/json/pools/{poolid}",
+      "Description": "Delete pool (deprecated, no support for nested pools, use 'DELETE /pools/?poolid={poolid}').",
+      "PathParameters": [
+        {
+          "Name": "poolid",
+          "Argument": "poolid",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "GetPools",
+      "Method": "GET",
+      "Path": "/api2/json/pools",
+      "Description": "List pools or get pool configuration.",
+      "Options": [
+        {
+          "Name": "poolid",
+          "Field": "Poolid",
+          "In": "Query",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "type",
+          "Field": "Type",
+          "In": "Query",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "GetPoolsAnswer"
+          }
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "GetPoolsByPoolid",
+      "Method": "GET",
+      "Path": "/api2/json/pools/{poolid}",
+      "Description": "Get pool configuration (deprecated, no support for nested pools, use 'GET /pools/?poolid={poolid}').",
+      "PathParameters": [
+        {
+          "Name": "poolid",
+          "Argument": "poolid",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Options": [
+        {
+          "Name": "type",
+          "Field": "Type",
+          "In": "Query",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "GetPoolsByPoolidAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "PostPools",
+      "Method": "POST",
+      "Path": "/api2/json/pools",
+      "Description": "Create new pool.",
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "PostPoolsRequest"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "PutPools",
+      "Method": "PUT",
+      "Path": "/api2/json/pools",
+      "Description": "Update pool.",
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "PutPoolsRequest"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "PutPoolsByPoolid",
+      "Method": "PUT",
+      "Path": "/api2/json/pools/{poolid}",
+      "Description": "Update pool data (deprecated, no support for nested pools - use 'PUT /pools/?poolid={poolid}' instead).",
+      "PathParameters": [
+        {
+          "Name": "poolid",
+          "Argument": "poolid",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "PutPoolsByPoolidRequest"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "GetPoolsAnswer",
+      "Fields": [
+        {
+          "Name": "Comment",
+          "JsonName": "comment",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Members",
+          "JsonName": "members",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "GetPoolsAnswerMembers"
+            }
+          }
+        },
+        {
+          "Name": "Poolid",
+          "JsonName": "poolid",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "GetPoolsAnswerMembers",
+      "Fields": [
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Network",
+          "JsonName": "network",
+          "Description": "The network resource as passed to the 'network' parameter (only for network members).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "NetworkType",
+          "JsonName": "network-type",
+          "Description": "Type of the network resource (only for network members).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Node",
+          "JsonName": "node",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Storage",
+          "JsonName": "storage",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Text",
+          "JsonName": "text",
+          "Description": "Human-readable description (only for network members).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Vmid",
+          "JsonName": "vmid",
+          "Type": {
+            "Type": "Integer64"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "GetPoolsByPoolidAnswer",
+      "Fields": [
+        {
+          "Name": "Comment",
+          "JsonName": "comment",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Members",
+          "JsonName": "members",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "Reference",
+              "ReferenceName": "GetPoolsByPoolidAnswerMembers"
+            }
+          }
+        },
+        {
+          "Name": "Poolid",
+          "JsonName": "poolid",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "GetPoolsByPoolidAnswerMembers",
+      "Fields": [
+        {
+          "Name": "Cpu",
+          "JsonName": "cpu",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Disk",
+          "JsonName": "disk",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Diskread",
+          "JsonName": "diskread",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Diskwrite",
+          "JsonName": "diskwrite",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Id",
+          "JsonName": "id",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Maxcpu",
+          "JsonName": "maxcpu",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Maxdisk",
+          "JsonName": "maxdisk",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Maxmem",
+          "JsonName": "maxmem",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Mem",
+          "JsonName": "mem",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Memhost",
+          "JsonName": "memhost",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Name",
+          "JsonName": "name",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Netin",
+          "JsonName": "netin",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Netout",
+          "JsonName": "netout",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Double"
+          }
+        },
+        {
+          "Name": "Network",
+          "JsonName": "network",
+          "Description": "The network resource as passed to the 'network' parameter (only for network members).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "NetworkType",
+          "JsonName": "network-type",
+          "Description": "Type of the network resource (only for network members).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Node",
+          "JsonName": "node",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Status",
+          "JsonName": "status",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Storage",
+          "JsonName": "storage",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Template",
+          "JsonName": "template",
+          "Description": "whether the guest is a template",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Text",
+          "JsonName": "text",
+          "Description": "Human-readable description (only for network members).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Uptime",
+          "JsonName": "uptime",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Vmid",
+          "JsonName": "vmid",
+          "Type": {
+            "Type": "Integer64"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "PostPoolsRequest",
+      "Fields": [
+        {
+          "Name": "Comment",
+          "JsonName": "comment",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Poolid",
+          "JsonName": "poolid",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "PutPoolsByPoolidRequest",
+      "Fields": [
+        {
+          "Name": "AllowMove",
+          "JsonName": "allow-move",
+          "Description": "Allow adding a guest even if already in another pool. The guest will be removed from its current pool and added to this one.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Comment",
+          "JsonName": "comment",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Delete",
+          "JsonName": "delete",
+          "Description": "Remove the passed VMIDs, storage IDs and/or network resources instead of adding them.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Network",
+          "JsonName": "network",
+          "Description": "List of network resources to add or remove from this pool. 'vnet/<zone>/<vnet>' allows network devices on the VNet without VLAN tag or trunks, a trailing '/<tag>' allows that VLAN tag, and '/*' allows the VNet with or without any VLAN tag. This only controls the network device configuration, a device without VLAN tag can still carry tagged guest traffic on a VLAN-aware VNet.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Storage",
+          "JsonName": "storage",
+          "Description": "List of storage IDs to add or remove from this pool.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Vms",
+          "JsonName": "vms",
+          "Description": "List of guest VMIDs to add or remove from this pool.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "PutPoolsRequest",
+      "Fields": [
+        {
+          "Name": "AllowMove",
+          "JsonName": "allow-move",
+          "Description": "Allow adding a guest even if already in another pool. The guest will be removed from its current pool and added to this one.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Comment",
+          "JsonName": "comment",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Delete",
+          "JsonName": "delete",
+          "Description": "Remove the passed VMIDs, storage IDs and/or network resources instead of adding them.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Network",
+          "JsonName": "network",
+          "Description": "List of network resources to add or remove from this pool. 'vnet/<zone>/<vnet>' allows network devices on the VNet without VLAN tag or trunks, a trailing '/<tag>' allows that VLAN tag, and '/*' allows the VNet with or without any VLAN tag. This only controls the network device configuration, a device without VLAN tag can still carry tagged guest traffic on a VLAN-aware VNet.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Poolid",
+          "JsonName": "poolid",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Storage",
+          "JsonName": "storage",
+          "Description": "List of storage IDs to add or remove from this pool.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Vms",
+          "JsonName": "vms",
+          "Description": "List of guest VMIDs to add or remove from this pool.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    }
+  ]
+}

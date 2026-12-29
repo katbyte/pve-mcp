@@ -1,0 +1,115 @@
+---
+name: acceptance
+on:
+  push:
+    branches: [ 'main' ]
+  pull_request:
+    types: ['opened', 'synchronize']
+    paths:
+      - '**.go'
+      - 'go.mod'
+      - 'go.sum'
+      - 'vendor/**'
+      - 'makefile'
+      - 'api-defs/**'
+      - '.scripts/testenv.sh'
+      - 'acceptance/**'
+      - '.github/workflows/pr-acceptance.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # the one place a claim about what a real PVE does is tested and not read out of its description: PVE is installed on two virtual machines on the
+  # runner, beside a throwaway Proxmox Backup Server, and the client and the tools are run against them. the SDK's suite and the tools' each get a pair
+  # of their own, as the tools' suite changes its guests and removes a node: the SDK's pair is given its guests, pool and jobs with the SDK, and the
+  # tools' suite makes its own through the tools
+  acceptance:
+    name: acceptance of the ${{ matrix.suite }} (against a real PVE in a virtual machine)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: sdk
+            target: testacc
+            version: 9.3-1
+          - suite: tools
+            target: testacc-tools
+            version: 9.3-1
+    env:
+      PVE_TEST_VERSION: ${{ matrix.version }}
+      PVE_TEST_PBS_REPO: ${{ github.workspace }}/pbs-mcp
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # the backup server is pbs-mcp's own test one, which its test environment makes; a release is named, so a change on its main reaches here only when moved up
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: katbyte/pbs-mcp
+          ref: v0.2.0
+          path: pbs-mcp
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ./.go-version
+
+      # a hosted runner can run a virtual machine at full speed, once its user is allowed to open /dev/kvm
+      - name: Allow virtual machines
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      # docker runs Proxmox's own tool that writes the answer file onto the installer disc
+      - name: Install prerequisites
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-system-x86 qemu-utils
+          command -v qemu-system-x86_64 qemu-img curl docker
+
+      # installing PVE comes out the same every time, and most of the wait is fetching the installer disc, so the disks it was installed onto are
+      # kept between runs: they are made again when the script changes. they are kept as soon as they are made, so that a run whose tests then fail
+      # does not throw the install away with them
+      - name: Fetch the disks PVE was installed onto
+        id: installed
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pve-mcp/testenv/installed-*.qcow2
+          key: pve-installed-${{ matrix.version }}-${{ hashFiles('.scripts/testenv.sh') }}
+
+      # the installer disc is nearly 2 GB and is only needed for the install, so it is not kept
+      - name: Install PVE
+        if: steps.installed.outputs.cache-hit != 'true'
+        env:
+          PVE_TEST_KEEP_ISO: "0"
+        run: .scripts/testenv.sh image
+
+      - name: Keep the disks PVE was installed onto
+        if: steps.installed.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pve-mcp/testenv/installed-*.qcow2
+          key: pve-installed-${{ matrix.version }}-${{ hashFiles('.scripts/testenv.sh') }}
+
+      # make owns the machine's life, so CI runs exactly what a developer with such a machine runs
+      - name: Run the live suite
+        env:
+          TARGET: ${{ matrix.target }}
+        run: make "$TARGET"
+
+      - name: Keep what the machine said and showed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-machine-${{ matrix.suite }}
+          path: ~/.cache/pve-mcp/testenv/logs/
+          if-no-files-found: ignore
+
+      - name: Tear down
+        if: always()
+        run: .scripts/testenv.sh down || true

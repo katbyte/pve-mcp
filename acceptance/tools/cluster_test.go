@@ -1,0 +1,72 @@
+//go:build acceptance
+
+package tools_test
+
+import (
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/katbyte/go-kt/mcp/acctest"
+	"github.com/katbyte/pve-mcp/acceptance/layout"
+)
+
+// The two nodes are made a cluster through the tools, as an operator would: pve1 on its own is said to be, a cluster is made of it as root, and pve2
+// is added by its address and fingerprint, each on its address on the link between them. It runs first, so every test after it meets a cluster of
+// two. A later run against the same machines finds the cluster made, and checks it as it is.
+//
+//nolint:paralleltest // see reads_test.go
+func TestTheNodesAreMadeACluster(t *testing.T) {
+	if before := suite.Call(t, "cluster_get", nil); before["cluster"] == nil {
+		if !strings.Contains(acctest.Str(before["note"]), "cluster_create") {
+			t.Errorf("pve1 on its own is described as %v", before)
+		}
+
+		dry := suite.Call(t, "cluster_create", map[string]any{"name": layout.Cluster, "dry_run": true})
+		if !slices.Equal(acctest.Strs(t, dry["changes"], "changes"), []string{"would make the cluster lab of pve1, at " + layout.Address[layout.Node]}) || dry["task"] != nil {
+			t.Errorf("a dry run of making the cluster = %v", dry)
+		}
+		made := suite.Call(t, "cluster_create", map[string]any{"name": layout.Cluster, "links": []string{layout.Address[layout.Node]}, "wait": 600})
+		if made["cluster"] != layout.Cluster || !acctest.BoolOf(acctest.Object(t, made["task"], "task")["ok"]) {
+			t.Fatalf("making the cluster = %v", made)
+		}
+	}
+	if again := suite.Call(t, "cluster_create", map[string]any{"name": layout.Cluster}); !strings.Contains(acctest.Str(again["note"]), "nothing needed doing") {
+		t.Errorf("making the cluster again = %v", again)
+	}
+
+	c := suite.Call(t, "cluster_get", nil)
+	switch n, ok := rowsBy(t, c["nodes"], "name")[layout.Second]; {
+	case !ok:
+		dry := suite.Call(t, "cluster_join", map[string]any{"address": test.second, "fingerprint": test.secondPrint, "dry_run": true})
+		if dry["node"] != layout.Second || !slices.Equal(acctest.Strs(t, dry["changes"], "changes"), []string{"would add pve2 to the cluster lab, by way of pve1 at " + layout.Address[layout.Node]}) {
+			t.Errorf("a dry run of adding pve2 = %v", dry)
+		}
+		joined := suite.Call(t, "cluster_join", map[string]any{"address": test.second, "fingerprint": test.secondPrint, "links": []string{layout.Address[layout.Second]}, "wait": 600})
+		if joined["node"] != layout.Second || !acctest.BoolOf(acctest.Object(t, joined["task"], "task")["ok"]) || !strings.Contains(acctest.Str(joined["note"]), "its fingerprint is") {
+			t.Fatalf("adding pve2 = %v", joined)
+		}
+	case !acctest.BoolOf(n["online"]):
+		t.Fatal("pve2 is in the cluster and off, as the last test of an earlier run leaves it: .scripts/testenv.sh up gives a fresh pair")
+	}
+
+	after := suite.Call(t, "cluster_get", nil)
+	nodes := rowsBy(t, after["nodes"], "name")
+	if after["cluster"] != layout.Cluster || !acctest.BoolOf(after["quorate"]) || after["joins_by"] != layout.Node || len(nodes) != 2 {
+		t.Fatalf("the cluster = %v", after)
+	}
+	for _, name := range layout.Nodes {
+		if n := nodes[name]; !acctest.BoolOf(n["online"]) || n["address"] != layout.Address[name] || acctest.NumOr0(n["votes"]) != 1 || acctest.Str(n["fingerprint"]) == "" {
+			t.Errorf("%s is in the cluster as %v", name, n)
+		}
+	}
+	if corosync := acctest.Object(t, after["corosync"], "corosync"); len(acctest.Strs(t, corosync["links"], "links")) == 0 || corosync["config_version"] == nil || corosync["qdevice"] != nil {
+		t.Errorf("how the nodes talk = %v", corosync)
+	}
+
+	// pve2 now shows a certificate the cluster signed, and is found in the cluster when asked again by it
+	again := suite.Call(t, "cluster_join", map[string]any{"address": test.second, "fingerprint": nodes[layout.Second]["fingerprint"]})
+	if !strings.Contains(acctest.Str(again["note"]), "nothing needed doing: pve2 is already in the cluster lab") {
+		t.Errorf("adding pve2 again = %v", again)
+	}
+}

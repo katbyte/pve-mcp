@@ -1,0 +1,14 @@
+.claude/
+.DS_Store
+.idea/
+dist/
+pve-mcp
+/pandorest
+.tools/bin/
+.tools/venv/
+.tools/npm/
+.env
+.coverage/
+
+# what the live tests need to log into the throwaway PVE, written by make testacc
+.testenv*.sh

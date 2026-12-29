@@ -1,0 +1,1478 @@
+{
+  "Name": "Storage",
+  "Tag": "storage",
+  "Operations": [
+    {
+      "Name": "DeleteStorageByStorage",
+      "Method": "DELETE",
+      "Path": "/api2/json/storage/{storage}",
+      "Description": "Delete storage configuration.",
+      "PathParameters": [
+        {
+          "Name": "storage",
+          "Argument": "storage",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Options": [
+        {
+          "Name": "digest",
+          "Field": "Digest",
+          "In": "Query",
+          "Description": "Prevent changes if current configuration file has a different digest. This can be used to prevent concurrent modifications.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "GetStorage",
+      "Method": "GET",
+      "Path": "/api2/json/storage",
+      "Description": "Storage index.",
+      "Options": [
+        {
+          "Name": "type",
+          "Field": "Type",
+          "In": "Query",
+          "Description": "Only list storage of specific type",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "GetStorageAnswer"
+          }
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "GetStorageByStorage",
+      "Method": "GET",
+      "Path": "/api2/json/storage/{storage}",
+      "Description": "Read storage configuration.",
+      "PathParameters": [
+        {
+          "Name": "storage",
+          "Argument": "storage",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "GetStorageByStorageAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "PostStorage",
+      "Method": "POST",
+      "Path": "/api2/json/storage",
+      "Description": "Create a new storage.",
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "PostStorageRequest"
+        }
+      },
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "PostStorageAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "PutStorageByStorage",
+      "Method": "PUT",
+      "Path": "/api2/json/storage/{storage}",
+      "Description": "Update storage configuration.",
+      "PathParameters": [
+        {
+          "Name": "storage",
+          "Argument": "storage",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Request": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "PutStorageByStorageRequest"
+        }
+      },
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "PutStorageByStorageAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "GetStorageAnswer",
+      "Fields": [
+        {
+          "Name": "Content",
+          "JsonName": "content",
+          "Description": "what it holds, names joined by commas: images, rootdir, backup, iso, vztmpl, snippets, import",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Datastore",
+          "JsonName": "datastore",
+          "Description": "for a Proxmox Backup Server, the datastore the backups go to",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Digest",
+          "JsonName": "digest",
+          "Description": "a checksum of the storage setup, which a change can be made against so that it fails if another came first",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Disable",
+          "JsonName": "disable",
+          "Description": "whether it is set up and not in use",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Fingerprint",
+          "JsonName": "fingerprint",
+          "Description": "for a Proxmox Backup Server, its certificate's fingerprint",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Namespace",
+          "JsonName": "namespace",
+          "Description": "for a Proxmox Backup Server, the namespace in the datastore",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Nodes",
+          "JsonName": "nodes",
+          "Description": "the only nodes that use it, joined by commas; every node when not set",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "where it is on a node, for a storage kept in a folder",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Port",
+          "JsonName": "port",
+          "Description": "the server's port, when not the usual",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "PruneBackups",
+          "JsonName": "prune-backups",
+          "Description": "which backups it keeps when they are pruned, e.g. keep-last=3,keep-daily=7",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Server",
+          "JsonName": "server",
+          "Description": "the server it is on, for a storage across the network",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Shared",
+          "JsonName": "shared",
+          "Description": "whether every node sees the same storage",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Storage",
+          "JsonName": "storage",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Thinpool",
+          "JsonName": "thinpool",
+          "Description": "for LVM thin storage, the thin pool it is in",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "what kind of storage it is: dir, lvmthin, zfspool, nfs, cifs, rbd, pbs and the like",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Username",
+          "JsonName": "username",
+          "Description": "for a Proxmox Backup Server, the user it is signed in to as",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Vgname",
+          "JsonName": "vgname",
+          "Description": "for LVM storage, the volume group it is in",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "GetStorageByStorageAnswer",
+      "Fields": [
+        {
+          "Name": "Content",
+          "JsonName": "content",
+          "Description": "what it holds, names joined by commas: images, rootdir, backup, iso, vztmpl, snippets, import",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Datastore",
+          "JsonName": "datastore",
+          "Description": "for a Proxmox Backup Server, the datastore the backups go to",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Digest",
+          "JsonName": "digest",
+          "Description": "a checksum of the storage setup, which a change can be made against so that it fails if another came first",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Disable",
+          "JsonName": "disable",
+          "Description": "whether it is set up and not in use",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Fingerprint",
+          "JsonName": "fingerprint",
+          "Description": "for a Proxmox Backup Server, its certificate's fingerprint",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Namespace",
+          "JsonName": "namespace",
+          "Description": "for a Proxmox Backup Server, the namespace in the datastore",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Nodes",
+          "JsonName": "nodes",
+          "Description": "the only nodes that use it, joined by commas; every node when not set",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "where it is on a node, for a storage kept in a folder",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Port",
+          "JsonName": "port",
+          "Description": "the server's port, when not the usual",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "PruneBackups",
+          "JsonName": "prune-backups",
+          "Description": "which backups it keeps when they are pruned, e.g. keep-last=3,keep-daily=7",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Server",
+          "JsonName": "server",
+          "Description": "the server it is on, for a storage across the network",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Shared",
+          "JsonName": "shared",
+          "Description": "whether every node sees the same storage",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Storage",
+          "JsonName": "storage",
+          "Description": "Not in the document: a real server was seen to send it.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Thinpool",
+          "JsonName": "thinpool",
+          "Description": "for LVM thin storage, the thin pool it is in",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "what kind of storage it is: dir, lvmthin, zfspool, nfs, cifs, rbd, pbs and the like",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Username",
+          "JsonName": "username",
+          "Description": "for a Proxmox Backup Server, the user it is signed in to as",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Vgname",
+          "JsonName": "vgname",
+          "Description": "for LVM storage, the volume group it is in",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "PostStorageAnswer",
+      "Fields": [
+        {
+          "Name": "Config",
+          "JsonName": "config",
+          "Description": "Partial, possibly server generated, configuration properties.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PostStorageAnswerConfig"
+          }
+        },
+        {
+          "Name": "Storage",
+          "JsonName": "storage",
+          "Description": "The ID of the created storage.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "The type of the created storage.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "PostStorageAnswerConfig",
+      "Description": "Partial, possibly server generated, configuration properties.",
+      "Fields": [
+        {
+          "Name": "EncryptionKey",
+          "JsonName": "encryption-key",
+          "Description": "The, possibly auto-generated, encryption-key.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "PostStorageRequest",
+      "Fields": [
+        {
+          "Name": "Base",
+          "JsonName": "base",
+          "Description": "Volume ID of the base volume (automatically activated).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Blocksize",
+          "JsonName": "blocksize",
+          "Description": "ZFS block size.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Bwlimit",
+          "JsonName": "bwlimit",
+          "Description": "Set I/O bandwidth limit for various operations (in KiB/s).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ComstarHg",
+          "JsonName": "comstar_hg",
+          "Description": "Host group for COMSTAR views.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ComstarTg",
+          "JsonName": "comstar_tg",
+          "Description": "Target group for COMSTAR views.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Content",
+          "JsonName": "content",
+          "Description": "Allowed content types.\n\nNOTE: the value 'rootdir' is used for Containers, and value 'images' for VMs. A storage can instead be restricted to some of their volume types: 'vm-vol' for the disks of VMs, 'vm-state' for the saved states of VMs, and 'ct-vol' for the volumes of Containers.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ContentDirs",
+          "JsonName": "content-dirs",
+          "Description": "Overrides for default content type directories.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "CreateBasePath",
+          "JsonName": "create-base-path",
+          "Description": "Create the base directory if it doesn't exist.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "CreateSubdirs",
+          "JsonName": "create-subdirs",
+          "Description": "Populate the base directory with the default structure.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "DataPool",
+          "JsonName": "data-pool",
+          "Description": "Data pool name for erasure-coded images.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Datastore",
+          "JsonName": "datastore",
+          "Description": "Proxmox Backup Server datastore name.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Disable",
+          "JsonName": "disable",
+          "Description": "Flag to disable the storage.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Domain",
+          "JsonName": "domain",
+          "Description": "The name of the user domain (workgroup) to use.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "EncryptionKey",
+          "JsonName": "encryption-key",
+          "Description": "Encryption key. Use 'autogen' to generate one automatically without passphrase.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Export",
+          "JsonName": "export",
+          "Description": "Path exported by the NFS server (e.g., /srv/nfs).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "FastIoFailTmo",
+          "JsonName": "fast-io-fail-tmo",
+          "Description": "Seconds before I/O through a reconnecting path fails. -1 disables this timeout; I/O can remain queued while paths reconnect.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Fingerprint",
+          "JsonName": "fingerprint",
+          "Description": "Certificate SHA 256 fingerprint.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Format",
+          "JsonName": "format",
+          "Description": "Default image format.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "FsName",
+          "JsonName": "fs-name",
+          "Description": "The name or identifier of the filesystem.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Fuse",
+          "JsonName": "fuse",
+          "Description": "Mount the filesystem through FUSE.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "IsMountpoint",
+          "JsonName": "is_mountpoint",
+          "Description": "Assume the given path is an externally managed mountpoint and consider the storage offline if it is not mounted. Using a boolean (yes/no) value serves as a shortcut to using the target path in this field.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Iscsiprovider",
+          "JsonName": "iscsiprovider",
+          "Description": "The iSCSI target implementation used on the remote machine.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Keyring",
+          "JsonName": "keyring",
+          "Description": "Client keyring contents (for external clusters).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Krbd",
+          "JsonName": "krbd",
+          "Description": "Always access rbd through krbd kernel module.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "LioTpg",
+          "JsonName": "lio_tpg",
+          "Description": "Target portal group for Linux LIO targets.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ManagedMultipath",
+          "JsonName": "managed-multipath",
+          "Description": "Manage multipath access to the storage's LUNs and include them in the cluster-wide path-health monitoring.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "MasterPubkey",
+          "JsonName": "master-pubkey",
+          "Description": "Base64-encoded, PEM-formatted public RSA key. Used to encrypt a copy of the encryption-key which will be added to each encrypted backup.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "MaxProtectedBackups",
+          "JsonName": "max-protected-backups",
+          "Description": "Maximal number of protected backups per guest. Use '-1' for unlimited.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Mkdir",
+          "JsonName": "mkdir",
+          "Description": "Create the directory if it doesn't exist and populate it with default sub-dirs. NOTE: Deprecated, use the 'create-base-path' and 'create-subdirs' options instead.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Monhost",
+          "JsonName": "monhost",
+          "Description": "IP addresses of monitors (for external clusters).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Mountpoint",
+          "JsonName": "mountpoint",
+          "Description": "Path to the directory where the storage is mounted.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Namespace",
+          "JsonName": "namespace",
+          "Description": "The namespace used for grouping, isolation, or partitioning purposes.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Nocow",
+          "JsonName": "nocow",
+          "Description": "Set the NOCOW flag on files. Disables data checksumming and causes data errors to be unrecoverable from while allowing direct I/O. Only use this if data does not need to be any more safe than on a single ext4 formatted disk with no underlying raid system.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Nodes",
+          "JsonName": "nodes",
+          "Description": "List of nodes for which the storage configuration applies.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Nowritecache",
+          "JsonName": "nowritecache",
+          "Description": "Disable write caching on the iSCSI target.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "OnVolumeRemove",
+          "JsonName": "on-volume-remove",
+          "Description": "Optional actions when removing LVs.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Options",
+          "JsonName": "options",
+          "Description": "Comma-separated list of mount options. See 'man nfs', 'man mount.cifs', or 'man mount.ceph' for more information.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Password",
+          "JsonName": "password",
+          "Description": "The password used for authentication.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Path",
+          "JsonName": "path",
+          "Description": "Path of the storage in the local file system, for example its base directory or mount point.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Pool",
+          "JsonName": "pool",
+          "Description": "Name of the pool that stores images.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Port",
+          "JsonName": "port",
+          "Description": "Use this port to connect to the storage instead of the default one (for example, with PBS or ESXi). For NFS and CIFS, use the 'options' option to configure the port via the mount options.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Portal",
+          "JsonName": "portal",
+          "Description": "iSCSI portal (IP or hostname, optionally with port).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Portals",
+          "JsonName": "portals",
+          "Description": "TCP portals of the NVMe subsystem, as IPv4 or bracketed IPv6 addresses with an optional port (default 4420).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Preallocation",
+          "JsonName": "preallocation",
+          "Description": "Preallocation mode for raw and qcow2 images. Using 'metadata' on raw images results in preallocation=off.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "PruneBackups",
+          "JsonName": "prune-backups",
+          "Description": "The retention options with shorter intervals are processed first with --keep-last being the very first one. Each option covers a specific period of time. We say that backups within this period are covered by this option. The next option does not take care of already covered backups and only considers older backups.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Saferemove",
+          "JsonName": "saferemove",
+          "Description": "Zero-out data when removing LVs.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "SaferemoveStepsize",
+          "JsonName": "saferemove-stepsize",
+          "Description": "Wipe step size in MiB. It will be capped to the maximum supported by the storage.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "SaferemoveThroughput",
+          "JsonName": "saferemove_throughput",
+          "Description": "Wipe throughput in bytes per second (optional suffix: k, m, or g).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Server",
+          "JsonName": "server",
+          "Description": "IP address or hostname of the server.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Share",
+          "JsonName": "share",
+          "Description": "The name of the share to use.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Shared",
+          "JsonName": "shared",
+          "Description": "Indicate that this is a single storage with the same contents on all nodes (or all listed in the 'nodes' option). It will not make the contents of a local storage automatically accessible to other nodes, it just marks an already shared storage as such!",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "SkipCertVerification",
+          "JsonName": "skip-cert-verification",
+          "Description": "Disable TLS certificate verification, only enable on fully trusted networks!",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Smbversion",
+          "JsonName": "smbversion",
+          "Description": "SMB protocol version. 'default' if not set, negotiates the highest SMB2+ version supported by both the client and server.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SnapshotAsVolumeChain",
+          "JsonName": "snapshot-as-volume-chain",
+          "Description": "Enable support for creating storage-vendor agnostic snapshot through volume backing-chains.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Sparse",
+          "JsonName": "sparse",
+          "Description": "Use sparse (thin-provisioned) volumes.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Storage",
+          "JsonName": "storage",
+          "Description": "The storage identifier.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Subdir",
+          "JsonName": "subdir",
+          "Description": "Subdir to mount.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Subsysnqn",
+          "JsonName": "subsysnqn",
+          "Description": "The NQN of the NVMe subsystem.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "TaggedOnly",
+          "JsonName": "tagged_only",
+          "Description": "Only list logical volumes tagged with 'pve-vm-ID'.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Target",
+          "JsonName": "target",
+          "Description": "iSCSI target name (an iSCSI Qualified Name - IQN).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Thinpool",
+          "JsonName": "thinpool",
+          "Description": "Name of the LVM thin pool logical volume.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "Storage type.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Username",
+          "JsonName": "username",
+          "Description": "The username for authentication. For RBD and CephFS, the Ceph client ID without the 'client.' prefix.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Vgname",
+          "JsonName": "vgname",
+          "Description": "LVM volume group name.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ZfsBasePath",
+          "JsonName": "zfs-base-path",
+          "Description": "Base path where to look for the created ZFS block devices. Set automatically during creation if not specified. Usually '/dev/zvol'.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "PutStorageByStorageAnswer",
+      "Fields": [
+        {
+          "Name": "Config",
+          "JsonName": "config",
+          "Description": "Partial, possibly server generated, configuration properties.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "PutStorageByStorageAnswerConfig"
+          }
+        },
+        {
+          "Name": "Storage",
+          "JsonName": "storage",
+          "Description": "The ID of the created storage.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "The type of the created storage.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "PutStorageByStorageAnswerConfig",
+      "Description": "Partial, possibly server generated, configuration properties.",
+      "Fields": [
+        {
+          "Name": "EncryptionKey",
+          "JsonName": "encryption-key",
+          "Description": "The, possibly auto-generated, encryption-key.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "PutStorageByStorageRequest",
+      "Fields": [
+        {
+          "Name": "Blocksize",
+          "JsonName": "blocksize",
+          "Description": "ZFS block size.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Bwlimit",
+          "JsonName": "bwlimit",
+          "Description": "Set I/O bandwidth limit for various operations (in KiB/s).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ComstarHg",
+          "JsonName": "comstar_hg",
+          "Description": "Host group for COMSTAR views.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ComstarTg",
+          "JsonName": "comstar_tg",
+          "Description": "Target group for COMSTAR views.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Content",
+          "JsonName": "content",
+          "Description": "Allowed content types.\n\nNOTE: the value 'rootdir' is used for Containers, and value 'images' for VMs. A storage can instead be restricted to some of their volume types: 'vm-vol' for the disks of VMs, 'vm-state' for the saved states of VMs, and 'ct-vol' for the volumes of Containers.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ContentDirs",
+          "JsonName": "content-dirs",
+          "Description": "Overrides for default content type directories.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "CreateBasePath",
+          "JsonName": "create-base-path",
+          "Description": "Create the base directory if it doesn't exist.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "CreateSubdirs",
+          "JsonName": "create-subdirs",
+          "Description": "Populate the base directory with the default structure.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "DataPool",
+          "JsonName": "data-pool",
+          "Description": "Data pool name for erasure-coded images.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Delete",
+          "JsonName": "delete",
+          "Description": "A list of settings you want to delete.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Digest",
+          "JsonName": "digest",
+          "Description": "Prevent changes if current configuration file has a different digest. This can be used to prevent concurrent modifications.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Disable",
+          "JsonName": "disable",
+          "Description": "Flag to disable the storage.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Domain",
+          "JsonName": "domain",
+          "Description": "The name of the user domain (workgroup) to use.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "EncryptionKey",
+          "JsonName": "encryption-key",
+          "Description": "Encryption key. Use 'autogen' to generate one automatically without passphrase.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "FastIoFailTmo",
+          "JsonName": "fast-io-fail-tmo",
+          "Description": "Seconds before I/O through a reconnecting path fails. -1 disables this timeout; I/O can remain queued while paths reconnect.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Fingerprint",
+          "JsonName": "fingerprint",
+          "Description": "Certificate SHA 256 fingerprint.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Format",
+          "JsonName": "format",
+          "Description": "Default image format.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "FsName",
+          "JsonName": "fs-name",
+          "Description": "The name or identifier of the filesystem.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Fuse",
+          "JsonName": "fuse",
+          "Description": "Mount the filesystem through FUSE.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "IsMountpoint",
+          "JsonName": "is_mountpoint",
+          "Description": "Assume the given path is an externally managed mountpoint and consider the storage offline if it is not mounted. Using a boolean (yes/no) value serves as a shortcut to using the target path in this field.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Keyring",
+          "JsonName": "keyring",
+          "Description": "Client keyring contents (for external clusters).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Krbd",
+          "JsonName": "krbd",
+          "Description": "Always access rbd through krbd kernel module.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "LioTpg",
+          "JsonName": "lio_tpg",
+          "Description": "Target portal group for Linux LIO targets.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ManagedMultipath",
+          "JsonName": "managed-multipath",
+          "Description": "Manage multipath access to the storage's LUNs and include them in the cluster-wide path-health monitoring.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "MasterPubkey",
+          "JsonName": "master-pubkey",
+          "Description": "Base64-encoded, PEM-formatted public RSA key. Used to encrypt a copy of the encryption-key which will be added to each encrypted backup.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "MaxProtectedBackups",
+          "JsonName": "max-protected-backups",
+          "Description": "Maximal number of protected backups per guest. Use '-1' for unlimited.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Mkdir",
+          "JsonName": "mkdir",
+          "Description": "Create the directory if it doesn't exist and populate it with default sub-dirs. NOTE: Deprecated, use the 'create-base-path' and 'create-subdirs' options instead.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Monhost",
+          "JsonName": "monhost",
+          "Description": "IP addresses of monitors (for external clusters).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Mountpoint",
+          "JsonName": "mountpoint",
+          "Description": "Path to the directory where the storage is mounted.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Namespace",
+          "JsonName": "namespace",
+          "Description": "The namespace used for grouping, isolation, or partitioning purposes.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Nocow",
+          "JsonName": "nocow",
+          "Description": "Set the NOCOW flag on files. Disables data checksumming and causes data errors to be unrecoverable from while allowing direct I/O. Only use this if data does not need to be any more safe than on a single ext4 formatted disk with no underlying raid system.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Nodes",
+          "JsonName": "nodes",
+          "Description": "List of nodes for which the storage configuration applies.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Nowritecache",
+          "JsonName": "nowritecache",
+          "Description": "Disable write caching on the iSCSI target.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "OnVolumeRemove",
+          "JsonName": "on-volume-remove",
+          "Description": "Optional actions when removing LVs.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Options",
+          "JsonName": "options",
+          "Description": "Comma-separated list of mount options. See 'man nfs', 'man mount.cifs', or 'man mount.ceph' for more information.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Password",
+          "JsonName": "password",
+          "Description": "The password used for authentication.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Pool",
+          "JsonName": "pool",
+          "Description": "Name of the pool that stores images.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Port",
+          "JsonName": "port",
+          "Description": "Use this port to connect to the storage instead of the default one (for example, with PBS or ESXi). For NFS and CIFS, use the 'options' option to configure the port via the mount options.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "Portals",
+          "JsonName": "portals",
+          "Description": "TCP portals of the NVMe subsystem, as IPv4 or bracketed IPv6 addresses with an optional port (default 4420).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Preallocation",
+          "JsonName": "preallocation",
+          "Description": "Preallocation mode for raw and qcow2 images. Using 'metadata' on raw images results in preallocation=off.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "PruneBackups",
+          "JsonName": "prune-backups",
+          "Description": "The retention options with shorter intervals are processed first with --keep-last being the very first one. Each option covers a specific period of time. We say that backups within this period are covered by this option. The next option does not take care of already covered backups and only considers older backups.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Saferemove",
+          "JsonName": "saferemove",
+          "Description": "Zero-out data when removing LVs.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "SaferemoveStepsize",
+          "JsonName": "saferemove-stepsize",
+          "Description": "Wipe step size in MiB. It will be capped to the maximum supported by the storage.",
+          "Type": {
+            "Type": "Integer64"
+          }
+        },
+        {
+          "Name": "SaferemoveThroughput",
+          "JsonName": "saferemove_throughput",
+          "Description": "Wipe throughput in bytes per second (optional suffix: k, m, or g).",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Shared",
+          "JsonName": "shared",
+          "Description": "Indicate that this is a single storage with the same contents on all nodes (or all listed in the 'nodes' option). It will not make the contents of a local storage automatically accessible to other nodes, it just marks an already shared storage as such!",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "SkipCertVerification",
+          "JsonName": "skip-cert-verification",
+          "Description": "Disable TLS certificate verification, only enable on fully trusted networks!",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Smbversion",
+          "JsonName": "smbversion",
+          "Description": "SMB protocol version. 'default' if not set, negotiates the highest SMB2+ version supported by both the client and server.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "SnapshotAsVolumeChain",
+          "JsonName": "snapshot-as-volume-chain",
+          "Description": "Enable support for creating storage-vendor agnostic snapshot through volume backing-chains.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Sparse",
+          "JsonName": "sparse",
+          "Description": "Use sparse (thin-provisioned) volumes.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Subdir",
+          "JsonName": "subdir",
+          "Description": "Subdir to mount.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "TaggedOnly",
+          "JsonName": "tagged_only",
+          "Description": "Only list logical volumes tagged with 'pve-vm-ID'.",
+          "Type": {
+            "Type": "Flag"
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "Storage type.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Username",
+          "JsonName": "username",
+          "Description": "The username for authentication. For RBD and CephFS, the Ceph client ID without the 'client.' prefix.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "ZfsBasePath",
+          "JsonName": "zfs-base-path",
+          "Description": "Base path where to look for the created ZFS block devices. Set automatically during creation if not specified. Usually '/dev/zvol'.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    }
+  ]
+}

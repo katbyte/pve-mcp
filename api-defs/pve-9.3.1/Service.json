@@ -1,0 +1,17 @@
+{
+  "Name": "pve",
+  "Package": "pve",
+  "Title": "pve",
+  "ApiVersion": "9.3.1",
+  "Source": "api-defs/pve-apidoc-9.3.1.json",
+  "Auth": "PVEToken",
+  "Workarounds": [
+    "pve-storage-settings",
+    "pve-left-out-flags",
+    "pve-cluster-node-fields",
+    "pve-keep-numbers-as-text",
+    "pve-cluster-numbers-as-text",
+    "pve-container-pressure-as-text",
+    "pve-container-prefix-as-text"
+  ]
+}

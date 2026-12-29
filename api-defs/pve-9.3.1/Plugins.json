@@ -1,0 +1,277 @@
+{
+  "Name": "Plugins",
+  "Tag": "plugins",
+  "Operations": [
+    {
+      "Name": "GetPlugins",
+      "Method": "GET",
+      "Path": "/api2/json/plugins",
+      "Description": "Directory index.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "GetPluginsAnswer"
+          }
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "GetPluginsStorage",
+      "Method": "GET",
+      "Path": "/api2/json/plugins/storage",
+      "Description": "Directory index.",
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "GetPluginsStorageAnswer"
+          }
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "GetPluginsStoragePlugin",
+      "Method": "GET",
+      "Path": "/api2/json/plugins/storage/plugin",
+      "Description": "List all available storage plugins and their metadata.",
+      "Options": [
+        {
+          "Name": "origin",
+          "Field": "Origin",
+          "In": "Query",
+          "Description": "Only list plugins of this origin.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "List",
+          "NestedItem": {
+            "Type": "Reference",
+            "ReferenceName": "GetPluginsStoragePluginAnswer"
+          }
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    },
+    {
+      "Name": "GetPluginsStoragePluginByType",
+      "Method": "GET",
+      "Path": "/api2/json/plugins/storage/plugin/{type}",
+      "Description": "Fetch metadata of a storage plugin.",
+      "PathParameters": [
+        {
+          "Name": "type",
+          "Argument": "typeParam",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ],
+      "Response": {
+        "ContentType": "application/json",
+        "Type": {
+          "Type": "Reference",
+          "ReferenceName": "GetPluginsStoragePluginByTypeAnswer"
+        }
+      },
+      "ExpectedStatusCodes": [
+        200
+      ]
+    }
+  ],
+  "Models": [
+    {
+      "Name": "GetPluginsAnswer",
+      "Fields": [
+        {
+          "Name": "Subdir",
+          "JsonName": "subdir",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "GetPluginsStorageAnswer",
+      "Fields": [
+        {
+          "Name": "Subdir",
+          "JsonName": "subdir",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "GetPluginsStoragePluginAnswer",
+      "Fields": [
+        {
+          "Name": "Content",
+          "JsonName": "content",
+          "Description": "The content types of the plugin.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "GetPluginsStoragePluginAnswerContent"
+          }
+        },
+        {
+          "Name": "DisplayName",
+          "JsonName": "display-name",
+          "Description": "The name of the storage type, if the plugin provides one.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Origin",
+          "JsonName": "origin",
+          "Description": "Whether the plugin is shipped with Proxmox VE ('builtin') or installed separately ('custom').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Schema",
+          "JsonName": "schema",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "The storage type of the plugin.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "GetPluginsStoragePluginAnswerContent",
+      "Description": "The content types of the plugin.",
+      "Fields": [
+        {
+          "Name": "Default",
+          "JsonName": "default",
+          "Description": "The content types enabled by default.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Supported",
+          "JsonName": "supported",
+          "Description": "The content types the plugin supports.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "Name": "GetPluginsStoragePluginByTypeAnswer",
+      "Fields": [
+        {
+          "Name": "Content",
+          "JsonName": "content",
+          "Description": "The content types of the plugin.",
+          "Type": {
+            "Type": "Reference",
+            "ReferenceName": "GetPluginsStoragePluginByTypeAnswerContent"
+          }
+        },
+        {
+          "Name": "DisplayName",
+          "JsonName": "display-name",
+          "Description": "The name of the storage type, if the plugin provides one.",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Origin",
+          "JsonName": "origin",
+          "Description": "Whether the plugin is shipped with Proxmox VE ('builtin') or installed separately ('custom').",
+          "Type": {
+            "Type": "String"
+          }
+        },
+        {
+          "Name": "Schema",
+          "JsonName": "schema",
+          "Type": {
+            "Type": "Dictionary",
+            "NestedItem": {
+              "Type": "Any"
+            }
+          }
+        },
+        {
+          "Name": "Type",
+          "JsonName": "type",
+          "Description": "The storage type of the plugin.",
+          "Type": {
+            "Type": "String"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "GetPluginsStoragePluginByTypeAnswerContent",
+      "Description": "The content types of the plugin.",
+      "Fields": [
+        {
+          "Name": "Default",
+          "JsonName": "default",
+          "Description": "The content types enabled by default.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        },
+        {
+          "Name": "Supported",
+          "JsonName": "supported",
+          "Description": "The content types the plugin supports.",
+          "Type": {
+            "Type": "List",
+            "NestedItem": {
+              "Type": "String"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
