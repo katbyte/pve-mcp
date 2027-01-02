@@ -20,6 +20,13 @@ An [MCP](https://modelcontextprotocol.io) server, CLI and Go SDK for looking aft
 
 Take a binary from [the releases](https://github.com/katbyte/pve-mcp/releases), run the image `ghcr.io/katbyte/pve-mcp`, or build it with `make install`. It needs Proxmox VE 9.
 
+Every release is signed with cosign and carries a record of how it was built. To check a download, or the image:
+
+```bash
+gh attestation verify pve-mcp_*_linux_amd64.tar.gz --repo katbyte/pve-mcp
+gh attestation verify oci://ghcr.io/katbyte/pve-mcp:latest --repo katbyte/pve-mcp
+```
+
 ## Quick start
 
 Make an API token (Datacenter, Permissions, API Tokens) and give it the `PVEAuditor` role on `/`. A token with privilege separation needs the role itself; one without has its user's.
